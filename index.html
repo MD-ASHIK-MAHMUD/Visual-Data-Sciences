@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Economy Dashboard</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i data-lucide="globe" class="brand-icon"></i>
+                <span class="brand-text">EcoVis</span>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="nav-overview">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-report">
+                    <i data-lucide="file-text"></i>
+                    <span>Report</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="header-titles">
+                    <h1>Global Economic Intelligence</h1>
+                    <p class="subtitle">Interactive analysis of global economic indicators (1970-2021)</p>
+                </div>
+                <div class="controls-wrapper">
+                    <!-- Fallback Upload (Hidden by default) -->
+                    <div id="upload-fallback" class="control-group hidden">
+                        <label class="upload-label" for="csv-upload"
+                            style="color: var(--accent-color); cursor: pointer;">
+                            <i data-lucide="upload-cloud"></i> Load Data Manually
+                        </label>
+                        <input type="file" id="csv-upload" accept=".csv" style="display: none;">
+                    </div>
+
+                    <!-- Year Range Control -->
+                    <div class="control-group">
+                        <label>Year Range: <span id="year-label">1970 - 2021</span></label>
+                        <div class="range-slider">
+                            <input type="range" id="year-start" min="1970" max="2021" value="1970">
+                            <input type="range" id="year-end" min="1970" max="2021" value="2021">
+                        </div>
+                    </div>
+
+                    <!-- Metric Selector -->
+                    <div class="control-group">
+                        <label>Primary Metric</label>
+                        <div class="select-wrapper">
+                            <i data-lucide="bar-chart-2" class="select-icon"></i>
+                            <select id="metric-select">
+                                <option value="GDP">Gross Domestic Product (GDP)</option>
+                                <option value="Population">Population</option>
+                                <option value="Exports of goods and services">Exports</option>
+                                <option value="Gross capital formation">Capital Formation</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview View -->
+            <div id="overview-view" class="dashboard-grid">
+
+                <!-- Charts Area -->
+                <!-- Chart 1: Global/Country Trends (Line) -->
+                <div class="chart-container main-trend">
+                    <div class="chart-header">
+                        <h2><i data-lucide="line-chart"></i> Historical Trends</h2>
+                        <div class="chart-info">Compare selected countries against global average</div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Sector Composition (Stacked Area) -->
+                <div class="chart-container sector-comp">
+                    <div class="chart-header">
+                        <h2><i data-lucide="pie-chart"></i> Economic Sectors</h2>
+                        <div class="chart-info">Value added by activity (Agriculture, Manufacturing, etc.)</div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="sectorChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 4: Top Rankings (Bar) -->
+                <div class="chart-container rankings">
+                    <div class="chart-header">
+                        <h2><i data-lucide="bar-chart"></i> Top Performers</h2>
+                        <div class="chart-info">Highest values in selected range. <strong>Click bars to select.</strong>
+                        </div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Report View -->
+            <div id="report-view" class="report-container hidden">
+                <div class="report-header">
+                    <div class="header-content">
+                        <h2>Global Economic Analysis Report</h2>
+                        <p class="report-date" id="report-date">Generated on --</p>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>1. Historical Trend Analysis</h3>
+                    <p>
+                        This section analyzes the longitudinal performance of the selected economic metrics over the
+                        chosen time period (<strong><span id="report-range"></span></strong>).
+                        The chart below contrasts the global average against specific selected nations, highlighting
+                        periods of volatility, growth, and stagnation.
+                    </p>
+                    <div class="report-image-placeholder">
+                        <img id="report-img-trend" alt="Trend Chart Snapshot" class="report-chart-img">
+                        <p class="img-caption">Figure 1: Historical trends of the selected metric.</p>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>2. Sectoral Economic Composition</h3>
+                    <p>
+                        Understanding the structural composition of an economy is crucial for assessing its development
+                        stage.
+                        The visualization below breaks down the "Value Added" by key sectors (Agriculture,
+                        Manufacturing,
+                        Services, etc.).
+                        Shifts from agriculture to manufacturing and services typically indicate economic maturation.
+                    </p>
+                    <div class="report-image-placeholder">
+                        <img id="report-img-sector" alt="Sector Chart Snapshot" class="report-chart-img">
+                        <p class="img-caption">Figure 2: Sectoral distributions over time.</p>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>3. Comparative Performance Rankings</h3>
+                    <p>
+                        Identifying top performers provides benchmarks for success.
+                        The chart below ranks the leading countries based on the selected metric in the most recent year
+                        of the analysis.
+                        These leaders often set the pace for regional or global economic standards.
+                    </p>
+                    <div class="report-image-placeholder">
+                        <img id="report-img-bar" alt="Ranking Chart Snapshot" class="report-chart-img">
+                        <p class="img-caption">Figure 3: Top performing countries in the latest selected year.</p>
+                    </div>
+                </div>
+
+                <div class="report-footer">
+                    <p>Report generated via Global Economic Intelligence Dashboard.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
